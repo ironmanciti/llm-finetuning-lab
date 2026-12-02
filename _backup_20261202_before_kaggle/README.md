@@ -1,0 +1,63 @@
+# LLM의 작동 원리와 오픈 웨이트 모델 파인튜닝 — 실습 노트북
+
+모든 실습은 Google Colab에서 실행합니다.
+
+## 준비
+
+1. GitHub의 노트북을 Colab에서 엶
+   `https://colab.research.google.com/github/ironmanciti/llm-finetuning-lab/blob/main/template_010_tokenizer_embedding.ipynb`
+   (노트북 파일 이름만 바꿔서 사용)
+2. GPU가 필요한 노트북은 런타임 → 런타임 유형 변경 → GPU 선택
+3. 첫 셀을 실행하면 저장소를 `/content/llm-finetuning-lab`에 내려받고 라이브러리(`requirements.txt`)를 설치
+
+## 결과 저장 (Google Drive)
+
+- 실습 060 · 080 · 100 · 110은 첫 셀에서 Google Drive를 연결하고, `out/`을 `내 드라이브/llm-finetuning-out` 폴더에 연결
+- 실습 080의 Adapter(`out/qlora-qwen3`)가 Drive에 남아 실습 100 · 110에서 그대로 사용됨
+- 학습이 지연되거나 실패하면 실습 100 · 110의 「Adapter 준비」 셀에서 `USE_INSTRUCTOR = True`로 강사가 제공한 Adapter를 내려받음
+
+강사 준비 : 실습 080을 GPU에서 실행해 만든 `out/qlora-qwen3` 폴더를 `qlora-qwen3.zip`으로 묶어 GitHub 저장소의 Release(태그 `adapter`)에 첨부.
+주소는 `utils/adapter_io.py`의 `INSTRUCTOR_ADAPTER_URL`
+
+## 노트북 구성
+
+- 완성본 `010_…ipynb` ~ `110_…ipynb` : 교재.  모든 코드가 실행되는 상태이며, 코드 줄마다 하는 일을 주석으로 설명
+- `template_010_…ipynb` ~ `template_110_…ipynb` : 수강생용.  완성본에서 markdown, 주석 줄, def · class 줄만 남김.  강사 설명을 들으며 주석 아래에 코드를 작성
+- 환경 준비, GPU 설정, 예제 데이터 셀(`keep` 태그)은 template에서도 그대로 둠
+- `Template_Creation.ipynb` : 완성본을 고친 뒤 실행하면 template_ 노트북을 다시 만듦
+
+## 폴더 구성
+
+| 경로 | 내용 |
+|---|---|
+| `0xx_…ipynb`, `1xx_…ipynb` | 완성본 노트북 11개 |
+| `template_…ipynb` | 수강생용 노트북 11개 |
+| `Template_Creation.ipynb` | template_ 노트북 생성기 |
+| `data/` | train 1,585건 · validation 100건 · test 100건 (합성 데이터), raw.jsonl |
+| `utils/` | 제공 코드 : prompt, schema, data, generate, metrics, quant, decoder_block, reasoning, infer, adapter_io, plot |
+| `tools/make_dataset.py` | 데이터 생성 · 정규화 · 중복 제거 · 분할 (강사가 한 번 실행, seed 42) |
+| `requirements.txt` | 라이브러리 버전 고정 |
+| `out/` | 실행하면 생성됨 (Google Drive의 `llm-finetuning-out`) : Adapter, 평가 응답, 결과표 |
+
+## 실습 순서와 의존 관계
+
+| 노트북 | GPU | 시간 | 이전 실습에서 사용하는 것 |
+|---|---|---|---|
+| 010_tokenizer_embedding | 불필요 | 30분 | |
+| 020_decoder_block | 불필요 | 30분 | |
+| 030_qwen_architecture | 권장 | 85분 | |
+| 040_generation | 필요 | 45분 | |
+| 050_instruction_data | 불필요 | 30분 | |
+| 060_lora_qwen25 | 필요 | 90분 | chat() (utils/generate.py) |
+| 070_quantization | 필요 | 45분 | |
+| 080_qlora_qwen3 | 필요 | 150분 | → `out/qlora-qwen3` 생성 (Drive) |
+| 090_reasoning_compare | 필요 | 15분 | |
+| 100_evaluation | 필요 | 75분 | `out/qlora-qwen3` (실습 080) |
+| 110_adapter_save_reload | 필요 | 15분 | `out/qlora-qwen3`, `after_outputs.json` (실습 080) |
+
+## 강의 전에 실제 GPU에서 확인할 것
+
+1. 실습 060 · 080의 GPU별 설정(BATCH, MAX_LEN, MAX_STEPS)은 시작값.  T4 · L4에서 시간을 재고 노트북의 `CFG` 셀에 기록
+2. 실습 100 : 세 조건 300건 생성 시간 (`BATCH_SIZE = 8`로 묶어서 생성)
+3. 실습 110 : 다시 불러온 모델의 Greedy 응답이 실습 080의 저장 응답과 같은지
+4. 실습 070 · 090의 확인 문구는 예상 결과.  실행 후 문구 확정

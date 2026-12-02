@@ -1,6 +1,6 @@
 """Adapter 준비 (실습 100 · 110).
 
-기본 : 실습 080이 Google Drive에 저장한 out/qlora-qwen3을 사용
+기본 : 실습 080이 저장한 out/qlora-qwen3을 사용 (Colab은 Google Drive, Kaggle은 노트북에서 찾은 /kaggle/input 경로를 넘겨받음)
 use_instructor=True : 강사가 GitHub Release에 올린 Adapter(qlora-qwen3.zip)를 내려받아 사용
 """
 import os
