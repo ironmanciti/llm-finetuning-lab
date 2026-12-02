@@ -11,8 +11,11 @@ from .prompt import build_messages
 
 
 def default_dtype():
-    """T4는 FP16, BF16을 지원하는 GPU(L4 · A100)는 BF16."""
-    if torch.cuda.is_available() and torch.cuda.is_bf16_supported():
+    """T4는 FP16, BF16을 지원하는 GPU(L4 · A100)는 BF16.
+
+    is_bf16_supported()는 T4에서도 True(에뮬레이션)를 반환하므로 Compute Capability로 판단 (8.0 이상).
+    """
+    if torch.cuda.is_available() and torch.cuda.get_device_capability(0)[0] >= 8:
         return torch.bfloat16
     return torch.float16
 
