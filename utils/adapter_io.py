@@ -23,6 +23,7 @@ def prepare_adapter(path: str = "out/qlora-qwen3", use_instructor: bool = False,
                 z.extractall(path)
     if not os.path.exists(os.path.join(path, "adapter_config.json")):
         raise FileNotFoundError(
-            f"{path}에 Adapter가 없음.  실습 080을 먼저 실행하거나 USE_INSTRUCTOR = True로 바꿈")
+            f"{path}에 Adapter가 없음.  실습 080을 먼저 실행하거나 USE_INSTRUCTOR = True로 바꿈.  "
+            "Kaggle은 실습 080 노트북을 Save Version 한 뒤, 오른쪽 패널 Input → Add Input으로 추가")
     print("Adapter :", path, sorted(os.listdir(path)))
     return path

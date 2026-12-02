@@ -44,7 +44,7 @@ def load_model(model_id: str, mode: str = "16bit", dtype=None, prepare: bool = F
         tok.pad_token = tok.eos_token
     if mode == "4bit":
         model = AutoModelForCausalLM.from_pretrained(
-            model_id, quantization_config=bnb_4bit_config(dtype), device_map="auto")
+            model_id, quantization_config=bnb_4bit_config(dtype), dtype=dtype, device_map="auto")
     elif mode == "16bit":
         model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype, device_map="auto")
     else:
